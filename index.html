@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Smart Rural Healthcare</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#eef2f7;
+}
+
+/* Header */
+
+.header{
+background:#2e7d32;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+
+/* Dashboard */
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+text-align:center;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+cursor:pointer;
+}
+
+.card:hover{
+transform:scale(1.05);
+}
+
+.icon{
+font-size:30px;
+margin-bottom:10px;
+}
+
+/* Section */
+
+.section{
+display:none;
+padding:20px;
+}
+
+input,select{
+padding:10px;
+margin:5px;
+width:200px;
+}
+
+button{
+padding:10px 15px;
+background:#2e7d32;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:5px;
+}
+
+table{
+width:100%;
+margin-top:15px;
+border-collapse:collapse;
+}
+
+table th,table td{
+border:1px solid #ccc;
+padding:8px;
+text-align:center;
+}
+
+table th{
+background:#2e7d32;
+color:white;
+}
+
+.emergency{
+background:red;
+padding:15px;
+color:white;
+font-size:18px;
+border:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+Smart Rural Healthcare App
+</div>
+
+
+<!-- Dashboard -->
+
+<div class="dashboard">
+
+<div class="card" onclick="show('patient')">
+<div class="icon">🧑‍⚕️</div>
+Patient Register
+</div>
+
+<div class="card" onclick="show('appointment')">
+<div class="icon">📅</div>
+Doctor Appointment
+</div>
+
+<div class="card" onclick="show('medicine')">
+<div class="icon">💊</div>
+Medicine Reminder
+</div>
+
+<div class="card" onclick="show('health')">
+<div class="icon">❤️</div>
+Health Monitor
+</div>
+
+<div class="card" onclick="show('hospital')">
+<div class="icon">📍</div>
+Nearby Hospitals
+</div>
+
+<div class="card" onclick="show('emergency')">
+<div class="icon">🚑</div>
+Emergency
+</div>
+
+</div>
+
+
+<!-- Patient Register -->
+
+<div id="patient" class="section">
+
+<h2>Patient Registration</h2>
+
+<input id="name" placeholder="Name">
+
+<input id="age" type="number" placeholder="Age">
+
+<select id="disease">
+<option>Diabetes</option>
+<option>Heart Disease</option>
+<option>Fever</option>
+<option>BP</option>
+</select>
+
+<button onclick="addPatient()">Add</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Age</th>
+<th>Disease</th>
+</tr>
+</thead>
+
+<tbody id="patientTable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- Appointment -->
+
+<div id="appointment" class="section">
+
+<h2>Doctor Appointment</h2>
+
+<input id="pname" placeholder="Patient Name">
+
+<input id="date" type="date">
+
+<select id="doctor">
+<option>General Doctor</option>
+<option>Heart Specialist</option>
+<option>Diabetes Specialist</option>
+</select>
+
+<button onclick="book()">Book</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Date</th>
+<th>Doctor</th>
+</tr>
+</thead>
+
+<tbody id="apptable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- Medicine -->
+
+<div id="medicine" class="section">
+
+<h2>Medicine Reminder</h2>
+
+<input id="mname" placeholder="Patient Name">
+
+<input id="med" placeholder="Medicine Name">
+
+<input id="time" type="time">
+
+<button onclick="addMed()">Add Reminder</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Medicine</th>
+<th>Time</th>
+</tr>
+</thead>
+
+<tbody id="medtable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- Health -->
+
+<div id="health" class="section">
+
+<h2>Health Monitor</h2>
+
+<input id="hname" placeholder="Patient Name">
+
+<input id="bp" placeholder="Blood Pressure">
+
+<input id="sugar" placeholder="Sugar">
+
+<input id="heart" placeholder="Heart Rate">
+
+<button onclick="saveHealth()">Save</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>BP</th>
+<th>Sugar</th>
+<th>Heart</th>
+</tr>
+</thead>
+
+<tbody id="healthtable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- Hospital -->
+
+<div id="hospital" class="section">
+
+<h2>Nearby Hospitals</h2>
+
+<ul>
+
+<li>Government Hospital – 3km</li>
+
+<li>Primary Health Center – 1km</li>
+
+<li>City Medical – 5km</li>
+
+</ul>
+
+</div>
+
+
+<!-- Emergency -->
+
+<div id="emergency" class="section">
+
+<h2>Emergency Help</h2>
+
+<button class="emergency" onclick="alert('Ambulance Called 🚑')">
+
+Call Ambulance
+
+</button>
+
+</div>
+
+
+
+<script>
+
+/* navigation */
+
+function show(id){
+
+document.querySelectorAll(".section").forEach(s=>s.style.display="none")
+
+document.getElementById(id).style.display="block"
+
+}
+
+
+/* patient */
+
+let patients=[]
+
+function addPatient(){
+
+let n=name.value
+let a=age.value
+let d=disease.value
+
+patients.push({n,a,d})
+
+let html=""
+
+patients.forEach(p=>{
+
+html+=`<tr>
+<td>${p.n}</td>
+<td>${p.a}</td>
+<td>${p.d}</td>
+</tr>`
+
+})
+
+patientTable.innerHTML=html
+
+}
+
+
+/* appointment */
+
+let apps=[]
+
+function book(){
+
+let n=pname.value
+let d=date.value
+let doc=doctor.value
+
+apps.push({n,d,doc})
+
+let html=""
+
+apps.forEach(a=>{
+
+html+=`<tr>
+<td>${a.n}</td>
+<td>${a.d}</td>
+<td>${a.doc}</td>
+</tr>`
+
+})
+
+apptable.innerHTML=html
+
+}
+
+
+/* medicine */
+
+let meds=[]
+
+function addMed(){
+
+let n=mname.value
+let m=med.value
+let t=time.value
+
+meds.push({n,m,t})
+
+let html=""
+
+meds.forEach(r=>{
+
+html+=`<tr>
+<td>${r.n}</td>
+<td>${r.m}</td>
+<td>${r.t}</td>
+</tr>`
+
+})
+
+medtable.innerHTML=html
+
+}
+
+
+/* health */
+
+let health=[]
+
+function saveHealth(){
+
+let n=hname.value
+let b=bp.value
+let s=sugar.value
+let h=heart.value
+
+health.push({n,b,s,h})
+
+let html=""
+
+health.forEach(x=>{
+
+html+=`<tr>
+<td>${x.n}</td>
+<td>${x.b}</td>
+<td>${x.s}</td>
+<td>${x.h}</td>
+</tr>`
+
+})
+
+healthtable.innerHTML=html
+
+}
+
+</script>
+
+</body>
+</html>
